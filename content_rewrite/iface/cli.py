@@ -1,4 +1,4 @@
-"""Typer command line for gaixie."""
+"""Typer command line for content_rewrite."""
 from __future__ import annotations
 
 import json
@@ -8,8 +8,8 @@ from typing import Annotated
 import typer
 from rich.console import Console
 
-from gaixie import __version__
-from gaixie.domain.engine import CaseValidationError, build_draft, load_case
+from content_rewrite import __version__
+from content_rewrite.domain.engine import CaseValidationError, build_draft, load_case
 
 app = typer.Typer(help="多平台改写：一稿多投适配器")
 console = Console()
@@ -36,8 +36,8 @@ def intake(
 @app.command()
 def doctor() -> None:
     """Report package and sample availability."""
-    sample = Path(__file__).resolve().parents[2] / "examples" / "gaixie-case.json"
-    console.print(f"package=gaixie version={__version__}")
+    sample = Path(__file__).resolve().parents[2] / "examples" / "content-rewrite-case.json"
+    console.print(f"package=content_rewrite version={__version__}")
     console.print(f"sample={'ok' if sample.exists() else 'missing'} path={sample}")
     if not sample.exists():
         raise typer.Exit(1)

@@ -3,7 +3,7 @@ requires = ["hatchling>=1.25"]
 build-backend = "hatchling.build"
 
 [project]
-name = "gaixie"
+name = "content_rewrite"
 version = "0.1.0"
 description = "多平台改写：一稿多投适配器"
 readme = "README.md"
@@ -26,10 +26,10 @@ dev = [
 ]
 
 [project.scripts]
-gaixie = "gaixie.iface.cli:app"
+content_rewrite = "content_rewrite.iface.cli:app"
 
 [tool.hatch.build.targets.wheel]
-packages = ["gaixie"]
+packages = ["content_rewrite"]
 
 [tool.ruff]
 line-length = 100
@@ -39,4 +39,4 @@ target-version = "py310"
 select = ["E", "F", "I", "UP", "B"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["gaixie"]
+known-first-party = ["content_rewrite"]

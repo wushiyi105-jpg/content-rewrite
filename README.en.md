@@ -20,8 +20,8 @@ The model performs semantic judgement, evidence selection, attribution, routing,
 python -m venv .venv
 . .venv/bin/activate
 pip install -e ".[dev]"
-python -m gaixie intake --input examples/gaixie-case.json --out draft.json
-uvicorn gaixie.iface.web:app --reload
+python -m content_rewrite intake --input examples/content-rewrite-case.json --out draft.json
+uvicorn content_rewrite.iface.web:app --reload
 ```
 
 ## Author

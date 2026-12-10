@@ -1,4 +1,4 @@
-"""FastAPI entry point for gaixie."""
+"""FastAPI entry point for content_rewrite."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -8,8 +8,8 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
 
-from gaixie import __version__
-from gaixie.domain.engine import CaseValidationError, build_draft
+from content_rewrite import __version__
+from content_rewrite.domain.engine import CaseValidationError, build_draft
 
 app = FastAPI(title="多平台改写", version=__version__)
 templates = Jinja2Templates(directory=str(Path(__file__).resolve().parents[1] / "templates"))

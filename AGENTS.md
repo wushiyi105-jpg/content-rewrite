@@ -1,6 +1,6 @@
 # AGENTS.md
 
-本仓属于 `next40-20261210`，任务 ID `next40-36-gaixie-20261210`。
+本仓属于 `next40-20261210`，任务 ID `next40-36-content-rewrite-20261210`。
 
 ## 必读
 
@@ -10,8 +10,8 @@
 
 ## 工程入口
 
-- CLI：`python -m gaixie intake --input examples/gaixie-case.json`
-- Web：`uvicorn gaixie.iface.web:app`
+- CLI：`python -m content_rewrite intake --input examples/content-rewrite-case.json`
+- Web：`uvicorn content_rewrite.iface.web:app`
 - 测试：`pytest -q`
 - 静态检查：`ruff check .`
 
