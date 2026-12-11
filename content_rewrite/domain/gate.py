@@ -183,10 +183,15 @@ def run_gates(
     order_bad = [item for item in declared if item not in facts["platforms"]]
     missing = [item for item in facts["platforms"] if item not in declared]
     extra = [item for item in declared if item not in facts["platforms"]]
+    row_platforms = [row["platform"] for row in metrics["rows"]]
     gates.append(
         _gate(
             "G2-1",
-            not missing and not extra and not order_bad and len(declared) == len(set(declared)),
+            not missing
+            and not extra
+            and not order_bad
+            and len(declared) == len(set(declared))
+            and row_platforms == declared,
             f"应覆盖 {len(facts['platforms'])} 个，实际 {len(metrics['rows'])} 个",
         )
     )
