@@ -4,8 +4,8 @@ build-backend = "hatchling.build"
 
 [project]
 name = "content_rewrite"
-version = "0.1.0"
-description = "多平台改写：一稿多投适配器"
+version = "0.2.0"
+description = "多平台改写：一稿多投，按平台结构出稿并核字数"
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }

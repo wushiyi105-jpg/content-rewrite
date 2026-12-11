@@ -1,32 +1,34 @@
 {
-  "case_id": "content-rewrite-synthetic-001",
-  "title": "多平台改写",
-  "context": "合成输入，仅用于建仓与契约测试；正式任务须替换为真实授权数据并标注来源版本。",
+  "case_id": "content-rewrite-case-001",
+  "title": "青柚协作产品更新：一稿三平台",
+  "context": "合成样例：同一份产品更新稿要同时发到三个平台，仅用于阶段 B 门禁与合成证据，不代表真实发布记录。",
   "facts": {
-    "synthetic": true,
-    "scenario": "合成样例：多平台改写；仅用于建仓与契约测试，不代表真实业务记录",
-    "draft": "合成稿件正文，仅用于结构测试。",
-    "page": {
-      "url": "https://example.invalid/synthetic",
-      "title": "合成页面"
+    "source": {
+      "title": "把一份产品更新写成三种平台稿",
+      "body": "青柚协作这次更新只做一件事，把审批、素材和发布记录收进同一条时间线。\n\n过去运营要在 3 个渠道分别粘贴同一份文案，改一次就错一处；现在只在时间线里改一处，多个平台同步更新。\n\n灰度范围先给 200 人以内的小团队，48 小时内完成迁移，历史记录只读保留，不会丢数据；迁移说明见 https://example.invalid/migrate。\n\n如果你也在同时维护多个平台账号，可以先从最常发的那一个平台试起，跑顺了再扩到其他渠道。"
     },
-    "target_queries": [
-      "合成目标查询"
-    ],
     "platforms": [
-      "合成平台A",
-      "合成平台B"
+      "wechat",
+      "xiaohongshu",
+      "weibo"
     ],
-    "word_count": 120
+    "target_audience": "中小企业内容运营",
+    "goal": "把同一条产品更新拆成公众号、小红书、微博三版可直接发布的稿",
+    "must_keep": [
+      "青柚协作",
+      "48 小时"
+    ]
   },
   "sources": [
     {
-      "name": "多平台改写合成样例",
-      "version": "2026-12-10",
-      "note": "synthetic fixture"
+      "id": "SRC-01",
+      "name": "青柚协作产品更新说明",
+      "version": "v2.4"
+    },
+    {
+      "id": "SRC-02",
+      "name": "运营迁移手册",
+      "version": "2026-12"
     }
-  ],
-  "user_preferences": [
-    "待阶段 B 由用户输入补充"
   ]
 }

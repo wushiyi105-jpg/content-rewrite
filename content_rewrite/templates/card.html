@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ record['report_id'] }} · 多平台成稿包</title>
+  <style>
+    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+           background: #f5f7fb; color: #172033; }
+    main { max-width: 1000px; margin: 0 auto; padding: 36px 20px 64px; }
+    .card { background: #fff; border: 1px solid #dbe2ef; border-radius: 16px;
+            padding: 22px 24px; margin-bottom: 18px; }
+    .tag { display: inline-block; background: #eef4ff; color: #2456b6; border-radius: 999px;
+           padding: 4px 10px; font-size: 12px; }
+    h1 { font-size: 24px; margin: 10px 0 6px; }
+    h2 { font-size: 17px; margin: 0 0 12px; }
+    h3 { font-size: 15px; margin: 18px 0 8px; }
+    p, li { line-height: 1.7; color: #46536a; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 8px 7px; border-bottom: 1px solid #eef1f7; }
+    th { color: #6b7a99; font-weight: 600; }
+    .ok { color: #1b7f4b; }
+    .bad { color: #b42318; }
+    .meta { font-size: 13px; color: #6b7a99; }
+    .section { border-left: 3px solid #dce6fb; padding-left: 12px; margin: 10px 0; }
+    code { background: #f2f4f8; padding: 2px 6px; border-radius: 6px; }
+  </style>
+</head>
+<body>
+<main>
+  <section class="card">
+    <span class="tag">{{ record['status'] }} · v{{ record['version'] }}</span>
+    <h1>{{ record['report_id'] }}</h1>
+    <p class="meta">{{ record['title'] }}</p>
+    <p class="meta">平台 {{ record['platform_count'] }} 个 · 正文合计 {{ record['body_total'] }} 字 ·
+      最高相似度 {{ '%.2f'|format(record['max_similarity'] * 100) }}% ·
+      门禁 {{ record['gates_passed'] }}/{{ record['gates_total'] }}</p>
+  </section>
+
+  <section class="card">
+    <h2>平台字数对照</h2>
+    <table>
+      <thead>
+        <tr><th>平台</th><th>标题</th><th>正文</th><th>窗口</th><th>标签</th></tr>
+      </thead>
+      <tbody>
+        {% for row in metrics['rows'] %}
+        <tr>
+          <td>{{ row['label'] }}（{{ row['platform'] }}）</td>
+          <td>{{ row['title_chars'] }} 字</td>
+          <td>{{ row['body_chars'] }} 字</td>
+          <td>{{ row['profile']['body_range'][0] }}-{{ row['profile']['body_range'][1] }}</td>
+          <td>{{ row['hashtags']|length }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+  {% for row in metrics['rows'] %}
+  <section class="card">
+    <h2>{{ row['label'] }}（{{ row['platform'] }}）</h2>
+    <h3>{{ row['title'] }}</h3>
+    {% for section in row['sections'] %}
+    <div class="section">
+      <strong>{{ section['label'] }}（{{ section['chars'] }} 字）</strong>
+      <p>{{ section['text'] }}</p>
+    </div>
+    {% endfor %}
+    <p class="meta">标签：{{ row['hashtags']|join(' ') or '无' }}</p>
+  </section>
+  {% endfor %}
+
+  <section class="card">
+    <h2>门禁明细</h2>
+    <table>
+      <thead>
+        <tr><th>门禁</th><th>说明</th><th>结果</th></tr>
+      </thead>
+      <tbody>
+        {% for gate in gates %}
+        <tr>
+          <td>{{ gate['gate'] }}</td>
+          <td>{{ labels[gate['gate']] }}</td>
+          <td class="{{ 'ok' if gate['passed'] else 'bad' }}">
+            {{ '通过' if gate['passed'] else '未通过' }}：{{ gate['note'] }}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+</main>
+</body>
+</html>

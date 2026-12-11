@@ -16,7 +16,8 @@ jobs:
         python-version: ["3.10", "3.12"]
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - name: Set up Python
+        uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
       - name: Install
@@ -25,8 +26,113 @@ jobs:
           pip install -e ".[dev]"
       - name: Lint
         run: ruff check .
+      - name: Compile
+        run: python -m compileall -q content_rewrite scripts tests
       - name: Test
         run: pytest -q --junitxml=junit.xml
+      - name: Synthetic evidence
+        run: |
+          mkdir -p build
+          python scripts/ci_evidence.py | tee build/ci-summary.json
+      - name: Verify facts
+        run: |
+          python - <<'PY'
+          import json
+          d = json.load(open("build/ci-summary.json", encoding="utf-8"))
+          assert d["draft_status"] == "model_pending", d["draft_status"]
+          assert d["source"] == {"title_chars": 14, "body_chars": 159, "paragraph_count": 4}, d["source"]
+          assert d["counts"] == {"platforms": 3, "numbers": 3, "links": 1, "paragraphs": 4}, d["counts"]
+          assert d["anchors"] == ["原稿标题 14 字", "原稿正文 159 字", "目标平台 3 个", "原稿数字 3 个", "原稿链接 1 条"], d["anchors"]
+          assert d["platforms"] == ["wechat", "xiaohongshu", "weibo"], d["platforms"]
+          print("facts ok")
+          PY
+      - name: Verify determinism
+        run: |
+          python - <<'PY'
+          import json
+          d = json.load(open("build/ci-summary.json", encoding="utf-8"))
+          assert d["deterministic"] is True
+          assert d["report_id"].startswith("CRW-"), d["report_id"]
+          assert d["http_requests"] == 2, d["http_requests"]
+          print("determinism ok", d["report_id"])
+          PY
+      - name: Verify gates
+        run: |
+          python - <<'PY'
+          import json
+          d = json.load(open("build/ci-summary.json", encoding="utf-8"))
+          assert d["gates"] == {"passed": 33, "total": 33}, d["gates"]
+          assert [item["body_chars"] for item in d["platform_chars"]] == [248, 180, 122]
+          assert d["platform_chars"][0]["window"] == [240, 520]
+          assert d["body_total"] == 550, d["body_total"]
+          assert d["max_similarity"] < 0.75, d["max_similarity"]
+          print("gates ok")
+          PY
+      - name: Verify failure modes
+        run: |
+          python - <<'PY'
+          import json
+          d = json.load(open("build/ci-summary.json", encoding="utf-8"))
+          assert "G3-1" in d["gate_failure"], d["gate_failure"]
+          assert d["missing_config"] == "ModelConfigError", d["missing_config"]
+          print("failure modes ok", d["gate_failure"])
+          PY
+      - name: Verify sheet sections
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          text = Path("build/sheet.md").read_text(encoding="utf-8")
+          sections = [
+              "## 1. 改写结论", "## 2. 原稿与硬事实", "## 3. 平台结构对照", "## 4. 各平台成稿",
+              "## 5. 字数事实验证", "## 6. 差异化检查", "## 7. 改动清单", "## 8. 校验与风险",
+          ]
+          for item in sections:
+              assert item in text, item
+          assert text.count("\n| C-") == 4, text.count("\n| C-")
+          assert len(text.encode("utf-8")) > 5000, len(text)
+          assert "G3-1" in text and "CRW-POL-2026.1" in text
+          print("sheet ok", len(text.encode("utf-8")))
+          PY
+      - name: Verify package blocks
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          text = Path("build/package.txt").read_text(encoding="utf-8")
+          assert text.startswith("package: "), text[:40]
+          assert "## P-01 wechat 公众号长文" in text
+          assert "## P-02 xiaohongshu 小红书笔记" in text
+          assert "## P-03 weibo 微博短评" in text
+          assert "sections: 引子 / 背景 / 要点 / 行动" in text
+          assert text.rstrip().endswith("body_total=550"), text[-80:]
+          assert len(text.encode("utf-8")) > 1500, len(text)
+          print("package ok", len(text.encode("utf-8")))
+          PY
+      - name: Verify platform table
+        run: |
+          python - <<'PY'
+          import re
+          from pathlib import Path
+          text = Path("build/sheet.md").read_text(encoding="utf-8")
+          rows = [line for line in text.splitlines() if line.startswith("| P-")]
+          assert len(rows) == 3, rows
+          assert rows[0].startswith("| P-01 | 公众号长文（wechat）")
+          ok = [line for line in text.splitlines() if "240-520" in line and "达标" in line]
+          assert ok, "wechat window row missing"
+          assert re.search(r"\| 公众号长文（wechat） \| \d+ \| \d+ \| \d+ \| 248 \| 240-520 \| 达标 \|", text), "wechat measured row"
+          assert re.search(r"\| 微博短评（weibo） \| \d+ \| \d+ \| \d+ \| 122 \| 70-170 \| 达标 \|", text), "weibo measured row"
+          print("platform table ok")
+          PY
+      - name: Verify evidence
+        run: |
+          python - <<'PY'
+          import json
+          d = json.load(open("build/ci-summary.json", encoding="utf-8"))
+          assert d["policy"] == "CRW-POL-2026.1", d["policy"]
+          assert d["schema_version"] == "0.2", d["schema_version"]
+          assert d["report_bytes"] > 5000 and d["package_bytes"] > 1500
+          assert len(d["package_sha256"]) == 64 and len(d["report_sha256"]) == 64
+          print("evidence ok")
+          PY
       - name: Upload JUnit
         if: always()
         uses: actions/upload-artifact@v4
@@ -34,3 +140,27 @@ jobs:
           name: junit-${{ matrix.python-version }}
           path: junit.xml
           if-no-files-found: warn
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: synthetic-evidence-${{ matrix.python-version }}
+          path: build/ci-summary.json
+          if-no-files-found: warn
+      - name: Upload sheet
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sheet-${{ matrix.python-version }}
+          path: |
+            build/sheet.md
+            build/package.txt
+          if-no-files-found: warn
+      - name: Write summary
+        if: always()
+        run: |
+          echo "### content-rewrite synthetic evidence" >> "$GITHUB_STEP_SUMMARY"
+          echo '```json' >> "$GITHUB_STEP_SUMMARY"
+          cat build/ci-summary.json >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          head -20 build/sheet.md
