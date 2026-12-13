@@ -105,4 +105,4 @@ tests/            契约 / 事实 / 模型 / 门禁 / 流程测试
 
 ## 作者
 
-小米 · GitHub @wushiyi105-jpg · 17612850106
+Seraphina Quinn · GitHub @wushiyi105-jpg · MarlysVervaeke@outlook.com

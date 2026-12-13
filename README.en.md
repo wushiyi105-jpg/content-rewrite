@@ -41,4 +41,4 @@ CLI exit codes: `2` invalid input, `3` model not configured, `4` model timeout, 
 
 ## Author
 
-Xiaomi · GitHub @wushiyi105-jpg · 17612850106
+Seraphina Quinn · GitHub @wushiyi105-jpg · MarlysVervaeke@outlook.com

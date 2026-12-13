@@ -9,7 +9,7 @@ description = "多平台改写：一稿多投，按平台结构出稿并核字�
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
-authors = [{ name = "Xiaomi" }]
+authors = [{ name = "Seraphina Quinn", email = "MarlysVervaeke@outlook.com" }]
 dependencies = [
   "fastapi>=0.115,<1",
   "uvicorn>=0.30,<1",
