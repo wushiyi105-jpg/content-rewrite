@@ -179,6 +179,7 @@ class StubModel:
     def __init__(self) -> None:
         self.fail_status: int | None = None
         self.raw_content: str | None = None
+        self.contents: list[str] = []
         self.delay: float = 0.0
         self.requests: list[dict[str, Any]] = []
         outer = self
@@ -199,10 +200,13 @@ class StubModel:
                     self.wfile.write(b'{"error":"stub failure"}')
                     return
                 try:
-                    payload = json.loads(body["messages"][-1]["content"])
-                    content = outer.raw_content or json.dumps(
-                        build_output(payload), ensure_ascii=False
-                    )
+                    if outer.contents:
+                        content = outer.contents.pop(0)
+                    else:
+                        payload = json.loads(body["messages"][-1]["content"])
+                        content = outer.raw_content or json.dumps(
+                            build_output(payload), ensure_ascii=False
+                        )
                 except Exception:  # pragma: no cover - defensive
                     self.send_response(500)
                     self.end_headers()

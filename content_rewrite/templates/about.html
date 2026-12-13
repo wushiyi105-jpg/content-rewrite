@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}边界与可靠性{% endblock %}
+{% block content %}
+<section class="hero" style="grid-template-columns:1.3fr .85fr">
+  <div>
+    <span class="eyebrow">Boundaries</span>
+    <h2>程序算事实，<em>模型写表达</em></h2>
+    <p>改写工具最危险的不是写得不漂亮，而是偷偷改了数字、丢了链接、把三个平台写成同一篇。这里把不能交给模型的部分全部前置成硬约束。</p>
+  </div>
+  <div class="panel">
+    <div class="eyebrow">可靠性口径</div>
+    <div class="stats" style="grid-template-columns:1fr 1fr">
+      <div class="stat"><span>硬事实</span><b>程序</b></div>
+      <div class="stat"><span>平台表达</span><b>模型</b></div>
+      <div class="stat"><span>确认</span><b>重放</b></div>
+      <div class="stat"><span>失败</span><b>拒绝</b></div>
+    </div>
+  </div>
+</section>
+
+<section class="grid2">
+  <div class="panel">
+    <div class="section" style="margin-top:0"><h3>程序负责</h3><p>不依赖模型自律</p></div>
+    <table>
+      <tbody>
+        <tr><td>标题/正文窗口</td><td>按平台 spec 精确计算</td></tr>
+        <tr><td>数字与链接</td><td>原稿全集比对，新增即失败</td></tr>
+        <tr><td>must_keep</td><td>每个平台、每个段落都要命中</td></tr>
+        <tr><td>相似度</td><td>跨平台二元组，上限 45%</td></tr>
+        <tr><td>标题去重</td><td>平台间标题不得相同</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="panel">
+    <div class="section" style="margin-top:0"><h3>模型负责</h3><p>只做表达选择</p></div>
+    <table>
+      <tbody>
+        <tr><td>结构</td><td>按平台分节标签写</td></tr>
+        <tr><td>语气</td><td>微信叙事、小红书体验、微博短评</td></tr>
+        <tr><td>取舍</td><td>同一事实换角度，不换事实</td></tr>
+        <tr><td>标签</td><td>按平台标签窗口生成</td></tr>
+        <tr><td>改动说明</td><td>逐平台解释为什么这样改</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="section"><h3>失败语义</h3><p>每一种拒绝都有明确类型</p></section>
+<section class="panel soft">
+  <div class="grid3">
+    <div><span class="tag danger">输入非法</span><p>缺字段、平台不支持、正文为空 → 422，不调用模型。</p></div>
+    <div><span class="tag danger">模型未配置</span><p>缺 base_url / key / model → 503，提示到设置页。</p></div>
+    <div><span class="tag danger">门禁未过</span><p>任一硬约束失败 → 422，保留失败明细，不确认。</p></div>
+  </div>
+  <div class="note" style="margin-top:14px">正式交付只认同一 SHA 的远端 CI 与 8 个 artifact；本机只做合成 HTTP 冒烟，不把本地 pytest 当作证据。</div>
+</section>
+{% endblock %}

@@ -232,6 +232,7 @@ class HttpTransport:
             self.timeout = float(timeout if timeout is not None else raw_timeout)
         except ValueError as exc:
             raise ModelConfigError(f"{ENV_TIMEOUT} must be numeric") from exc
+        self.requests_made = 0
 
     def ensure_ready(self) -> None:
         missing = [
@@ -262,6 +263,7 @@ class HttpTransport:
             method="POST",
         )
         try:
+            self.requests_made += 1
             with urllib.request.urlopen(request, timeout=self.timeout) as response:
                 payload = json.loads(response.read().decode("utf-8"))
         except urllib.error.HTTPError as exc:
@@ -278,6 +280,33 @@ class HttpTransport:
             return payload["choices"][0]["message"]["content"]
         except (KeyError, IndexError, TypeError) as exc:
             raise ModelOutputError("model response misses choices[0].message.content") from exc
+
+
+def probe_model(timeout: float | None = None) -> dict[str, Any]:
+    """Make one minimal call and return transport evidence without parsing output."""
+    transport = HttpTransport(timeout)
+    transport.complete([{"role": "user", "content": "只回复 OK"}])
+    return {
+        "status": "ok",
+        "requests": transport.requests_made,
+        "detail": f"model response received from {transport.base_url}",
+    }
+
+
+__all__ = [
+    "ENV_API_KEY",
+    "ENV_BASE_URL",
+    "ENV_MODEL",
+    "ENV_TIMEOUT",
+    "HttpTransport",
+    "ModelConfigError",
+    "ModelHTTPError",
+    "ModelOutputError",
+    "ModelTimeoutError",
+    "build_messages",
+    "parse_output",
+    "probe_model",
+]
 
 
 __all__ = [

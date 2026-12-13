@@ -4,7 +4,7 @@
 
 ## 当前阶段
 
-阶段 B：运行时模型参与核心任务，33 项程序门禁逐项判定。规则只做可复算的硬事实（原稿字数、段落、数字、链接、平台窗口、相似度），模型负责写各平台成稿与改动说明；任一硬指标越界整份退回。
+阶段 C：在阶段 B 的 33 项门禁之上，增加运行时 Agent 工具链。模型先查 7 个只读工具（总览、平台详情、段落详情、事实矩阵、相似度指南、结构详情、改写候选），再交多平台终稿；最多 5 步，final 前至少成功调用两个不同工具。确认时重新计算每个 observation 的 sha256 与全部门禁，摘要不一致即拒绝。BYOK 设置写本机 SQLite，Key 本地加密且只回显后四位。
 
 ## 核心模型任务
 
@@ -44,21 +44,25 @@ python -m content_rewrite revise --report-id CRW-XXXXXXXXXXXX --edits edits.json
 python -m content_rewrite confirm --report-id CRW-XXXXXXXXXXXX
 
 uvicorn content_rewrite.iface.web:app --reload
+# Agent 跑样例：POST /agent/run；确认：POST /agent/confirm
+# BYOK：浏览器打开 /settings/page，保存后仅在本机 SQLite 生效
 ```
 
 CLI 退出码：`2` 输入非法、`3` 模型未配置、`4` 模型超时、`5` 模型输出或门禁失败、`6` 改稿被拒、`7` 未找到、`8` 已确认锁定。
 
 ## 接口
 
-Web（11 个端点）：
+Web（26 个端点，8 个页面）：
 
-- `GET /` 首页（成稿包数、已确认数、累计门禁项、最近 5 条）
+- 页面：`/` 首页、`/workbench` 工作台、`/reports/page` 成稿库、`/intake/page` 录入、`/agent/page` Agent、`/page?report_id=` 详情、`/settings/page` BYOK、`/about` 边界
 - `POST /intake` 校验输入并返回 `model_pending` 草稿
 - `GET|POST /reports` 列表 / 生成成稿包（POST 会调用一次模型）
-- `GET /reports/{id}` 元信息；`GET /page?report_id=` 详情页
-- `GET /package/{id}` 成稿包纯文本；`GET /platforms/{id}` 平台字数与相似度
+- `GET /reports/{id}` 元信息；`GET /package/{id}` 成稿包纯文本；`GET /platforms/{id}` 平台字数与相似度
 - `POST /edits` 改稿（`titles` / `bodies` 两组，改后重跑 33 项门禁）
-- `POST /confirm` 确认（校验报告哈希与全部门禁）
+- `POST /agent/run` 或 `POST /api/agent` 走 tool-or-final 计划并落库
+- `POST /agent/confirm` Agent 确认（重放工具观察 + 重算门禁）
+- `GET /runs` Agent 统计与记录；`POST /confirm` 兼容普通确认
+- `GET|POST|DELETE /settings` 读取 / 保存 / 清空 BYOK；`POST /settings/probe` 连通测试
 - `GET /sample` 样例；`GET /healthz` 健康检查
 
 ## 环境变量
@@ -66,7 +70,7 @@ Web（11 个端点）：
 | 变量 | 用途 |
 | --- | --- |
 | `CONTENT_REWRITE_MODEL_BASE_URL` | OpenAI 兼容端点（`/chat/completions`） |
-| `CONTENT_REWRITE_MODEL_API_KEY` | Key，仅环境变量，不入库不入仓 |
+| `CONTENT_REWRITE_MODEL_API_KEY` | Key；可经 BYOK 页加密写入本机 SQLite，不入仓、不进日志 |
 | `CONTENT_REWRITE_MODEL_NAME` | 模型名 |
 | `CONTENT_REWRITE_MODEL_TIMEOUT` | 单次请求超时秒数，默认 30 |
 | `CONTENT_REWRITE_DB` | SQLite 路径，默认 `build/content-rewrite.sqlite3` |
@@ -83,15 +87,19 @@ content_rewrite/
   domain/
     spec.py       平台画像、窗口、33 项门禁说明
     facts.py      原稿硬事实测算（字数/段落/数字/链接/锚点）
-    model.py      运行时模型调用与输出解析
+    model.py      运行时模型调用、输出解析与连通探测
     gate.py       33 项门禁逐项判定与指标复算
+    tools.py      7 个只读事实工具与稳定观测摘要
+    plan.py       tool-or-final 计划、步数上限与工具重放
+    agent.py      Agent 运行、确认、重放与篡改拒绝
+    ai_settings.py  BYOK 单行设置、本地加密与掩码
     render.py     8 节报告与成稿包渲染
-    store.py      SQLite 落库
+    store.py      SQLite 落库（含 Agent 计划摘要）
     engine.py     编排、改稿、确认、证据
-  iface/          Typer CLI / FastAPI Web
-  templates/      首页与详情页
+  iface/          Typer CLI / FastAPI Web（26 端点）
+  templates/      8 个页面 + base
 examples/         合成输入
-scripts/          合成证据脚本（stub 模型，不联网）
+scripts/          合成证据、Agent 证据与 UI 种子脚本（stub 模型，不联网）
 docs/             产品标准、能力边界、构建状态
 tests/            契约 / 事实 / 模型 / 门禁 / 流程测试
 ```

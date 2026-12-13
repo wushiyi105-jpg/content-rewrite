@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Agent 工作台{% endblock %}
+{% block content %}
+<section class="hero" style="grid-template-columns:1.15fr 1fr">
+  <div>
+    <span class="pill">Agent · tool-or-final</span>
+    <h2>先取证，<em>再落笔</em></h2>
+    <p>模型每一步只能查一个只读工具或交终稿；最多 {{ tool_step_limit }} 步，final 前至少两个不同工具。确认时重算全部工具观察与 33 项门禁，摘要不一致即拒绝。</p>
+    <div class="actions">
+      <a class="btn primary" href="/agent/page">运行当前样例</a>
+      <a class="btn ghost" href="/settings/page">配置 BYOK</a>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="eyebrow">当前策略</div>
+    <div class="stats" style="grid-template-columns:1fr 1fr">
+      <div class="stat"><span>工具数</span><b>{{ tools|length }}</b></div>
+      <div class="stat"><span>步数上限</span><b>{{ tool_step_limit }}</b></div>
+      <div class="stat"><span>工具版本</span><b style="font-size:18px">{{ tool_version }}</b></div>
+      <div class="stat"><span>门禁</span><b>33</b></div>
+    </div>
+    <div class="note" style="margin-top:12px">确认重放会重新计算每个 observation 的 sha256；只读工具不能改状态。</div>
+  </div>
+</section>
+
+<section class="section"><h3>七个只读工具</h3><p>事实在前，表达在后</p></section>
+<section class="panel soft">
+  <div class="tools">
+    {% for tool in tools %}
+    <div class="tool"><b>{{ tool['name'] }}</b><p>{{ tool['description'] }}</p></div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="section"><h3>最近一次计划</h3><p>决策轨迹与摘要</p></section>
+<section class="panel">
+  {% if latest %}
+  <div class="grid2">
+    <div>
+      <div class="kpi"><span>{{ latest['report_id'] }}</span><span>{{ latest['status'] }}</span></div>
+      <p style="margin:10px 0 6px"><b>{{ latest['title'] }}</b></p>
+      <p class="mono">plan {{ latest['plan_sha256'][:16] }}…<br>final {{ latest['final_sha256'][:16] }}…</p>
+      <p>平台 {{ latest['platform_count'] }} 个 · 正文 {{ latest['body_total'] }} 字 · 相似度 {{ '%.2f'|format(latest['max_similarity'] * 100) }}%</p>
+    </div>
+    <div>
+      <table>
+        <thead><tr><th>步</th><th>动作</th><th>工具 / 终稿</th><th>结果</th></tr></thead>
+        <tbody>
+          {% for item in latest['agent_plan'] %}
+          <tr>
+            <td>{{ item['step'] }}</td>
+            <td>{{ item['action'] }}</td>
+            <td>{{ item['tool'] or 'final' }}</td>
+            <td class="{{ 'ok' if item['ok'] else 'bad' }}">{{ '成功' if item['ok'] else item['error'] }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% else %}
+  <div class="empty">还没有 Agent 运行记录。配置 BYOK 后点“运行当前样例”，或用 <code>POST /agent/run</code>。</div>
+  {% endif %}
+</section>
+
+<section class="section"><h3>失败语义</h3><p>宁可拒绝，不写错稿</p></section>
+<section class="panel soft">
+  <div class="grid3">
+    <div><span class="tag danger">final 前无工具</span><p>直接 PlanError，不落库。</p></div>
+    <div><span class="tag danger">只有一个工具</span><p>final 被拒，要求再取证。</p></div>
+    <div><span class="tag danger">确认摘要不符</span><p>AgentTamperError，锁定原记录。</p></div>
+  </div>
+</section>
+{% endblock %}

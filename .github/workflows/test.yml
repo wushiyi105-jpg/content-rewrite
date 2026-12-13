@@ -34,6 +34,10 @@ jobs:
         run: |
           mkdir -p build
           python scripts/ci_evidence.py | tee build/ci-summary.json
+      - name: Agent evidence
+        run: |
+          mkdir -p build
+          python scripts/agent_evidence.py | tee build/agent-summary.json
       - name: Verify facts
         run: |
           python - <<'PY'
@@ -76,6 +80,22 @@ jobs:
           assert "G3-1" in d["gate_failure"], d["gate_failure"]
           assert d["missing_config"] == "ModelConfigError", d["missing_config"]
           print("failure modes ok", d["gate_failure"])
+          PY
+      - name: Verify agent evidence
+        run: |
+          python - <<'PY'
+          import json
+          d = json.load(open("build/agent-summary.json", encoding="utf-8"))
+          assert d["status"] == "confirmed" and d["version"] == 2, d
+          assert d["http_requests"] == 8, d["http_requests"]
+          assert d["plan"]["step_count"] == 4, d["plan"]
+          assert d["plan"]["tool_calls"] == 3, d["plan"]
+          assert d["plan"]["tools"] == ["rewrite_overview", "platform_detail", "structure_detail"], d["plan"]
+          assert d["gates"] == {"passed": 33, "total": 33}, d["gates"]
+          assert d["platforms"]["count"] == 3 and d["platforms"]["body_total"] == 550, d["platforms"]
+          assert d["replay"] == "pass", d["replay"]
+          assert d["failure_modes"] == {"final_before_tool": "PlanError", "one_tool_final": "PlanError", "tamper_confirm": "AgentTamperError"}
+          print("agent evidence ok", d["report_id"])
           PY
       - name: Verify sheet sections
         run: |
@@ -128,7 +148,7 @@ jobs:
           import json
           d = json.load(open("build/ci-summary.json", encoding="utf-8"))
           assert d["policy"] == "CRW-POL-2026.1", d["policy"]
-          assert d["schema_version"] == "0.2", d["schema_version"]
+          assert d["schema_version"] == "0.3", d["schema_version"]
           assert d["report_bytes"] > 5000 and d["package_bytes"] > 1500
           assert len(d["package_sha256"]) == 64 and len(d["report_sha256"]) == 64
           print("evidence ok")
@@ -146,6 +166,13 @@ jobs:
         with:
           name: synthetic-evidence-${{ matrix.python-version }}
           path: build/ci-summary.json
+          if-no-files-found: warn
+      - name: Upload agent evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: agent-evidence-${{ matrix.python-version }}
+          path: build/agent-summary.json
           if-no-files-found: warn
       - name: Upload sheet
         if: always()

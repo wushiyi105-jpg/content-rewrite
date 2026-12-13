@@ -30,7 +30,10 @@ CREATE TABLE IF NOT EXISTS content_packages (
     package TEXT NOT NULL,
     proof TEXT NOT NULL,
     edits TEXT NOT NULL,
-    updated_at TEXT NOT NULL
+    updated_at TEXT NOT NULL,
+    agent_plan TEXT NOT NULL DEFAULT '[]',
+    plan_sha256 TEXT NOT NULL DEFAULT '',
+    final_sha256 TEXT NOT NULL DEFAULT ''
 );
 """
 
@@ -46,7 +49,21 @@ class Store:
         self.conn = sqlite3.connect(self.path)
         self.conn.row_factory = sqlite3.Row
         self.conn.executescript(SCHEMA)
+        self._migrate()
         self.conn.commit()
+
+    def _migrate(self) -> None:
+        columns = {
+            row["name"]
+            for row in self.conn.execute("PRAGMA table_info(content_packages)").fetchall()
+        }
+        for name, ddl in (
+            ("agent_plan", "agent_plan TEXT NOT NULL DEFAULT '[]'"),
+            ("plan_sha256", "plan_sha256 TEXT NOT NULL DEFAULT ''"),
+            ("final_sha256", "final_sha256 TEXT NOT NULL DEFAULT ''"),
+        ):
+            if name not in columns:
+                self.conn.execute(f"ALTER TABLE content_packages ADD COLUMN {ddl}")
 
     def close(self) -> None:
         self.conn.close()
@@ -63,8 +80,9 @@ class Store:
             INSERT INTO content_packages (
                 report_id, case_id, title, input_sha256, version, status, platform_count,
                 body_total, max_similarity, gates_passed, gates_total, payload, facts,
-                gates, report, package, proof, edits, updated_at
-            ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+                gates, report, package, proof, edits, updated_at,
+                agent_plan, plan_sha256, final_sha256
+            ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
             ON CONFLICT(report_id) DO UPDATE SET
                 title=excluded.title,
                 version=excluded.version,
@@ -80,7 +98,10 @@ class Store:
                 package=excluded.package,
                 proof=excluded.proof,
                 edits=excluded.edits,
-                updated_at=excluded.updated_at
+                updated_at=excluded.updated_at,
+                agent_plan=excluded.agent_plan,
+                plan_sha256=excluded.plan_sha256,
+                final_sha256=excluded.final_sha256
             """,
             (
                 record["report_id"],
@@ -102,6 +123,9 @@ class Store:
                 record["proof"],
                 json.dumps(record.get("edits", []), ensure_ascii=False),
                 record["updated_at"],
+                json.dumps(record.get("agent_plan", []), ensure_ascii=False),
+                record.get("plan_sha256", ""),
+                record.get("final_sha256", ""),
             ),
         )
         self.conn.commit()
@@ -132,6 +156,9 @@ class Store:
             "proof": row["proof"],
             "edits": json.loads(row["edits"]),
             "updated_at": row["updated_at"],
+            "agent_plan": json.loads(row["agent_plan"]),
+            "plan_sha256": row["plan_sha256"],
+            "final_sha256": row["final_sha256"],
         }
 
     def history(self, limit: int = 20) -> list[dict[str, Any]]:
@@ -154,6 +181,21 @@ class Store:
             "SELECT COALESCE(SUM(gates_total), 0) FROM content_packages"
         ).fetchone()[0]
         return {"packages": int(total), "confirmed": int(confirmed), "checks": int(checks)}
+
+    def agent_stats(self) -> dict[str, int]:
+        total = self.conn.execute("SELECT COUNT(*) FROM content_packages").fetchone()[0]
+        planned = self.conn.execute(
+            "SELECT COUNT(*) FROM content_packages WHERE agent_plan <> '[]'"
+        ).fetchone()[0]
+        confirmed = self.conn.execute(
+            "SELECT COUNT(*) FROM content_packages "
+            "WHERE status = 'confirmed' AND agent_plan <> '[]'"
+        ).fetchone()[0]
+        return {
+            "agent_runs": int(planned),
+            "agent_confirmed": int(confirmed),
+            "packages": int(total),
+        }
 
 
 __all__ = ["DEFAULT_DB", "ENV_DB", "Store", "default_db_path"]

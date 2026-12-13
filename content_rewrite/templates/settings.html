@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}BYOK 设置{% endblock %}
+{% block content %}
+<section class="hero" style="grid-template-columns:1.1fr 1fr">
+  <div>
+    <span class="pill">BYOK · 本地密钥</span>
+    <h2>模型用<em>你自己的 Key</em></h2>
+    <p>设置只写本机 SQLite，Key 以本地密钥加密后存单行表；页面只回显后四位。清空后不会再从环境变量自动补回。</p>
+  </div>
+  <div class="panel">
+    <div class="eyebrow">当前状态</div>
+    <div class="list" style="margin-top:10px">
+      <div class="row"><div class="main"><b>来源</b><small>{{ settings['source'] }}</small></div><span class="tag">{{ settings['source'] }}</span></div>
+      <div class="row"><div class="main"><b>模型</b><small>{{ settings['model'] or '未配置' }}</small></div><span class="tag">model</span></div>
+      <div class="row"><div class="main"><b>Key</b><small>{{ settings['key_masked'] or '未配置' }}</small></div><span class="tag">masked</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="grid2">
+  <div class="panel">
+    <div class="section" style="margin-top:0"><h3>连接设置</h3><p>OpenAI 兼容端点</p></div>
+    <div class="field"><label>Base URL</label><input value="{{ settings['base_url'] or 'https://api.example.com/v1' }}"></div>
+    <div class="field"><label>模型名称</label><input value="{{ settings['model'] or 'demo-model' }}"></div>
+    <div class="field"><label>API Key</label><input type="password" value="{{ settings['key_masked'] or '' }}" placeholder="sk-…"></div>
+    <div class="actions">
+      <span class="btn primary">保存设置</span>
+      <span class="btn ghost">测试连通</span>
+    </div>
+  </div>
+  <div class="panel soft">
+    <div class="section" style="margin-top:0"><h3>使用边界</h3><p>不会做的事</p></div>
+    <div class="list">
+      <div class="row"><div class="main"><b>不内置真实 Key</b><small>仓库只有合成 stub 与测试夹具</small></div><span class="tag ok">安全</span></div>
+      <div class="row"><div class="main"><b>不把 Key 写进日志</b><small>API 只返回掩码</small></div><span class="tag ok">安全</span></div>
+      <div class="row"><div class="main"><b>不改模型输出</b><small>程序只做门禁与取证</small></div><span class="tag">边界</span></div>
+    </div>
+    <div class="note" style="margin-top:12px">测试连通只发一条“只回复 OK”，不消耗业务 token。</div>
+  </div>
+</section>
+{% endblock %}

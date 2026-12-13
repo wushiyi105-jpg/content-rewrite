@@ -1,66 +1,68 @@
-<!doctype html>
-<html lang="zh-CN">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>多平台改写</title>
-  <style>
-    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-           background: #f5f7fb; color: #172033; }
-    main { max-width: 960px; margin: 0 auto; padding: 40px 20px 64px; }
-    .card { background: #fff; border: 1px solid #dbe2ef; border-radius: 18px;
-            padding: 26px; box-shadow: 0 12px 32px rgba(24, 39, 75, .06); }
-    .tag { display: inline-block; background: #eef4ff; color: #2456b6; border-radius: 999px;
-           padding: 6px 12px; font-size: 13px; }
-    h1 { margin: 14px 0 6px; font-size: 30px; }
-    h2 { font-size: 18px; margin: 28px 0 12px; }
-    p { line-height: 1.7; color: #46536a; }
-    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 22px; }
-    .stat { background: #f8faff; border: 1px solid #e3eaf8; border-radius: 14px; padding: 16px; }
-    .stat span { display: block; font-size: 12px; color: #6b7a99; }
-    .stat strong { font-size: 26px; }
-    table { width: 100%; border-collapse: collapse; font-size: 14px; }
-    th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid #eef1f7; }
-    th { color: #6b7a99; font-weight: 600; }
-    code { background: #f2f4f8; padding: 2px 6px; border-radius: 6px; }
-  </style>
-</head>
-<body>
-<main>
-  <section class="card">
-    <span class="tag">{{ stage }}</span>
-    <h1>{{ title }}</h1>
-    <p>一稿多投适配器：{{ model_task }}，交付物是{{ artifact }}。</p>
-    <div class="stats">
-      <div class="stat"><span>成稿包</span><strong>{{ counts['packages'] }}</strong></div>
-      <div class="stat"><span>已确认</span><strong>{{ counts['confirmed'] }}</strong></div>
-      <div class="stat"><span>累计门禁项</span><strong>{{ counts['checks'] }}</strong></div>
+{% extends "base.html" %}
+{% block title %}首页{% endblock %}
+{% block content %}
+<section class="hero">
+  <div>
+    <span class="pill">阶段 C · Agent 工具链</span>
+    <h2>一份原稿，<em>多个平台</em>，<br>各自说人话。</h2>
+    <p>把微信长文改写成小红书体验、微博短评、LinkedIn 结论和短视频口播。程序负责事实、窗口、相似度与 33 项门禁；模型负责语气与结构；Agent 先查只读工具，再交终稿。</p>
+    <div class="actions">
+      <a class="btn primary" href="/agent/page">运行 Agent 工作台</a>
+      <a class="btn ghost" href="/reports/page">查看成稿库</a>
     </div>
-  </section>
+  </div>
+  <div class="panel">
+    <div class="eyebrow">本次样例</div>
+    <div class="big">3 → 3</div>
+    <p style="margin:4px 0 14px">一份原稿，三平台成稿；微信 / 小红书 / 微博。</p>
+    <div class="stats" style="grid-template-columns:1fr 1fr">
+      <div class="stat"><span>成稿包</span><b>{{ counts['packages'] }}</b></div>
+      <div class="stat"><span>已确认</span><b>{{ counts['confirmed'] }}</b></div>
+      <div class="stat"><span>累计门禁项</span><b>{{ counts['checks'] }}</b></div>
+      <div class="stat"><span>Agent 运行</span><b>{{ agent_stats['agent_runs'] }}</b></div>
+    </div>
+  </div>
+</section>
 
-  <section class="card" style="margin-top: 22px;">
-    <h2>最近成稿包</h2>
-    {% if recent %}
-    <table>
-      <thead>
-        <tr><th>编号</th><th>平台</th><th>正文合计</th><th>门禁</th><th>状态</th></tr>
-      </thead>
-      <tbody>
-        {% for row in recent %}
-        <tr>
-          <td><code>{{ row['report_id'] }}</code></td>
-          <td>{{ row['platform_count'] }}</td>
-          <td>{{ row['body_total'] }} 字</td>
-          <td>{{ row['gates_passed'] }}/{{ row['gates_total'] }}</td>
-          <td>{{ row['status'] }}</td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-    {% else %}
-    <p>还没有成稿包。用 <code>POST /reports</code> 或 <code>python -m content_rewrite run</code> 生成第一份。</p>
-    {% endif %}
-  </section>
-</main>
-</body>
-</html>
+<section class="panel">
+  <div class="section" style="margin-top:0">
+    <h3>今天的工作流</h3>
+    <p>五步走完，不跳过取证</p>
+  </div>
+  <div class="flow" style="margin-bottom:16px">
+    <b>01 录入原稿</b><span>→</span><b>02 程序拆硬事实</b><span>→</span><b>03 模型逐平台改写</b><span>→</span><b>04 33 项门禁</b><span>→</span><b>05 确认锁定</b>
+  </div>
+  <div class="grid3">
+    <div class="platform"><span class="dot"></span><div><b>微信</b><br><small>完整叙事 · 允许链接</small></div></div>
+    <div class="platform"><span class="dot" style="background:#d7872a"></span><div><b>小红书</b><br><small>第一人称 · 体验钩子</small></div></div>
+    <div class="platform"><span class="dot" style="background:#4a6fb4"></span><div><b>微博</b><br><small>短评 · 170 字内</small></div></div>
+  </div>
+</section>
+
+<section class="section">
+  <h3>最近成稿包</h3>
+  <p>全部由运行时模型生成并取证明细</p>
+</section>
+<section class="panel soft">
+  {% if recent %}
+  <table>
+    <thead><tr><th>编号</th><th>目标</th><th>平台</th><th>正文合计</th><th>最高相似度</th><th>门禁</th><th>状态</th></tr></thead>
+    <tbody>
+      {% for row in recent %}
+      <tr>
+        <td class="mono">{{ row['report_id'] }}</td>
+        <td>{{ row['title'] }}</td>
+        <td>{{ row['platform_count'] }}</td>
+        <td>{{ row['body_total'] }} 字</td>
+        <td>{{ '%.2f'|format(row['max_similarity'] * 100) }}%</td>
+        <td>{{ row['gates_passed'] }}/{{ row['gates_total'] }}</td>
+        <td><span class="tag {{ 'ok' if row['status'] == 'confirmed' else 'wait' }}">{{ row['status'] }}</span></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty">还没有成稿包。到 Agent 工作台运行一次，或 POST /agent/run 生成第一份。</div>
+  {% endif %}
+</section>
+{% endblock %}

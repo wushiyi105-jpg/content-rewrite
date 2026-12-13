@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}录入原稿{% endblock %}
+{% block content %}
+<section class="hero" style="grid-template-columns:1.2fr .95fr">
+  <div>
+    <span class="pill">录入</span>
+    <h2>先放原稿，<em>再让程序拆事实</em></h2>
+    <p>JSON 里只需要原始标题、正文、目标平台和 sources。标题窗口、段落、链接、数字、must_keep 不要手写，程序会重新算。</p>
+    <div class="note">录入只做校验与硬事实拆解，不调用模型；这一步失败不会消耗 token。</div>
+  </div>
+  <div class="panel">
+    <div class="eyebrow">样例结构</div>
+    <div class="list" style="margin-top:10px">
+      <div class="row"><div class="main"><b>case_id</b><small>content-rewrite-case-001</small></div><span class="tag">必填</span></div>
+      <div class="row"><div class="main"><b>source</b><small>标题、正文、作者</small></div><span class="tag">原稿</span></div>
+      <div class="row"><div class="main"><b>targets</b><small>wechat / xiaohongshu / weibo</small></div><span class="tag">平台</span></div>
+      <div class="row"><div class="main"><b>sources</b><small>SRC-01、SRC-02</small></div><span class="tag">来源</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="section" style="margin-top:0"><h3>JSON 原稿</h3><p>可整段粘贴，提交后返回硬事实草稿</p></div>
+  <textarea class="mono" style="min-height:300px">{{ sample_text }}</textarea>
+  <div class="actions" style="margin-top:12px">
+    <span class="btn primary">校验并拆事实</span>
+    <span class="btn ghost">清空</span>
+  </div>
+  <div class="note" style="margin-top:12px">示例中的链接域名是 example.invalid，只用于演示，不会真的访问。</div>
+</section>
+{% endblock %}

@@ -4,7 +4,7 @@ from __future__ import annotations
 ARTIFACT_KIND = "多平台成稿包"
 MODEL_TASK = "按平台目标生成不同内容结构并验证字数事实"
 
-SCHEMA_VERSION = "0.2"
+SCHEMA_VERSION = "0.3"
 POLICY_VERSION = "CRW-POL-2026.1"
 REPORT_PREFIX = "CRW-"
 

@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}工作台{% endblock %}
+{% block content %}
+<section class="hero">
+  <div>
+    <span class="eyebrow">Workbench</span>
+    <h2>把改稿拆成<em>可核查</em>的四步</h2>
+    <p>录入后先拆硬事实：数字、链接、must_keep、五段锚点。模型不碰这些事实，只负责平台表达。每一步都有可回放证据。</p>
+    <div class="actions">
+      <a class="btn primary" href="/intake/page">开始录入</a>
+      <a class="btn ghost" href="/agent/page">直接跑 Agent</a>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="eyebrow">执行顺序</div>
+    <div class="list" style="margin-top:12px">
+      <div class="row"><div class="main"><b>1. 拆事实</b><small>数字 3 个 · 链接 1 条 · 保留短语 2 条</small></div><span class="tag ok">程序</span></div>
+      <div class="row"><div class="main"><b>2. 平台适配</b><small>标题窗口、结构、标签、语气</small></div><span class="tag wait">模型</span></div>
+      <div class="row"><div class="main"><b>3. 门禁</b><small>33 项，失败即退回</small></div><span class="tag ok">程序</span></div>
+      <div class="row"><div class="main"><b>4. 确认</b><small>锁定版本，保留证据</small></div><span class="tag">人工</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="grid2">
+  <div class="panel">
+    <div class="eyebrow">硬事实</div>
+    <h3 style="margin:8px 0 10px">原稿里不能改的东西</h3>
+    <table>
+      <tbody>
+        <tr><td>标题</td><td>14 字，不能靠换标题绕过平台窗口</td></tr>
+        <tr><td>正文</td><td>159 字 / 4 段，逐段保留原意</td></tr>
+        <tr><td>数字</td><td>3、200、48 —— 只能原样出现</td></tr>
+        <tr><td>链接</td><td>https://example.invalid/migrate</td></tr>
+        <tr><td>必须保留</td><td>青柚协作、48 小时</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="panel">
+    <div class="eyebrow">平台差异</div>
+    <h3 style="margin:8px 0 10px">同一事实，不同说法</h3>
+    <div class="list">
+      <div class="row"><div class="main"><b>微信</b><small>完整叙事，保留全部链接</small></div><span class="tag">长文</span></div>
+      <div class="row"><div class="main"><b>小红书</b><small>第一人称体验，三步清单</small></div><span class="tag">体验</span></div>
+      <div class="row"><div class="main"><b>微博</b><small>一句观点，两条支撑</small></div><span class="tag">短评</span></div>
+    </div>
+    <div class="note" style="margin-top:12px">跨平台正文相似度上限 45%；标题必须互不相同。</div>
+  </div>
+</section>
+
+<section class="section"><h3>证据链</h3><p>每一步都能追溯到输入、计划与终稿</p></section>
+<section class="panel soft">
+  <div class="grid3">
+    <div><span class="kpi"><span>输入摘要</span></span><p class="mono" style="margin:8px 0">sha256 · 原稿规范化</p><div class="bar"><i style="width:100%"></i></div></div>
+    <div><span class="kpi"><span>计划摘要</span></span><p class="mono" style="margin:8px 0">sha256 · 决策轨迹</p><div class="bar"><i style="width:82%"></i></div></div>
+    <div><span class="kpi"><span>终稿摘要</span></span><p class="mono" style="margin:8px 0">sha256 · 多平台输出</p><div class="bar"><i style="width:100%"></i></div></div>
+  </div>
+</section>
+{% endblock %}

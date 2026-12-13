@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}成稿库{% endblock %}
+{% block content %}
+<section class="hero" style="grid-template-columns:1.5fr .7fr">
+  <div>
+    <span class="pill">成稿库</span>
+    <h2>每份成稿都带着<em>证据</em></h2>
+    <p>列表展示平台数、正文合计、相似度与门禁结果；点开详情可看分节结构、改动说明与门禁明细。</p>
+  </div>
+  <div class="panel" style="display:flex;flex-direction:column;justify-content:center">
+    <div class="big">{{ counts['packages'] }}</div>
+    <p style="margin:0">份成稿包，{{ counts['confirmed'] }} 份已确认</p>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="section" style="margin-top:0"><h3>最近记录</h3><p>按更新时间倒序</p></div>
+  {% if items %}
+  <table>
+    <thead><tr><th>编号</th><th>目标</th><th>平台</th><th>正文合计</th><th>相似度</th><th>门禁</th><th>状态</th></tr></thead>
+    <tbody>
+      {% for row in items %}
+      <tr>
+        <td class="mono"><a href="/page?report_id={{ row['report_id'] }}">{{ row['report_id'] }}</a></td>
+        <td>{{ row['title'] }}</td>
+        <td>{{ row['platform_count'] }}</td>
+        <td>{{ row['body_total'] }} 字</td>
+        <td>{{ '%.2f'|format(row['max_similarity'] * 100) }}%</td>
+        <td class="{{ 'ok' if row['gates_passed'] == row['gates_total'] else 'bad' }}">{{ row['gates_passed'] }}/{{ row['gates_total'] }}</td>
+        <td><span class="tag {{ 'ok' if row['status'] == 'confirmed' else 'wait' }}">{{ row['status'] }}</span></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty">还没有记录。先到 <a href="/agent/page">Agent 工作台</a> 运行一次。</div>
+  {% endif %}
+</section>
+{% endblock %}
