@@ -202,11 +202,12 @@ def test_web_stagec_surface_eight_pages_and_twenty_six_routes() -> None:
         response = client.get(path)
         assert response.status_code == 200, path
         assert "青柚" in response.text, path
-    routes = {
-        route.path
+    routes = [
+        route
         for route in web_app.routes
         if getattr(route, "path", "").startswith("/")
         and route.path not in {"/openapi.json", "/docs", "/docs/oauth2-redirect", "/redoc"}
-    }
-    assert len(routes) == 26, sorted(routes)
-    assert "/agent/run" in routes and "/settings/probe" in routes
+    ]
+    assert len(routes) == 26, [route.path for route in routes]
+    assert "/agent/run" in {route.path for route in routes}
+    assert "/settings/probe" in {route.path for route in routes}
